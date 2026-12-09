@@ -79,17 +79,18 @@ test('phenotype filter keeps ClinVar, OMIM, Orphanet and counts the rest', () =>
   const text = phenotypeText([
     { trait: 'a', source: 'ClinVar' }, { trait: 'a', source: 'ClinVar' },
     { trait: 'b', source: 'OMIM' }, { trait: 'c', source: 'Orphanet' },
-    { trait: 'd', source: 'NHGRI-EBI GWAS catalog' }, { trait: 'e', source: 'NHGRI-EBI GWAS catalog' },
+    { trait: 'd', source: 'NHGRI-EBI GWAS catalog' }, { trait: 'd', source: 'NHGRI-EBI GWAS catalog' },
+    { trait: 'e', source: 'NHGRI-EBI GWAS catalog' },
   ]);
   assert.equal(text, 'a (ClinVar); b (OMIM); c (Orphanet); +2 other');
 });
 
-test('rs429358 phenotypes show ClinVar entries and more than 1000 others', async () => {
+test('rs429358 phenotypes show ClinVar entries and the distinct count of others', async () => {
   const f = makeFetch();
   const map = await annotatePhenotypes(['rs429358', 'rs999999999999'], { fetch: f });
   const text = map.get('rs429358');
   const n = Number(text.match(/\+(\d+) other$/)[1]);
-  assert.ok(n > 1000, `other count ${n}`);
+  assert.equal(n, 886);
   assert.match(text, /\(ClinVar\)/);
   assert.ok(!text.includes('GWAS'));
   assert.ok(!map.has('rs999999999999'));
