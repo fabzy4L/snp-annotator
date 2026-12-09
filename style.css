@@ -21,7 +21,7 @@
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; padding: 2rem clamp(1rem, 4vw, 3rem) 3rem; background: var(--bg); color: var(--text); font-family: var(--serif); -webkit-font-smoothing: antialiased; min-height: 100vh; }
+body { margin: 0; overflow-x: hidden; padding: 2rem clamp(1rem, 4vw, 3rem) 3rem; background: var(--bg); color: var(--text); font-family: var(--serif); -webkit-font-smoothing: antialiased; min-height: 100vh; }
 
 .back { display: inline-block; font-family: var(--pixel); font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--accent); text-decoration: none; margin-bottom: 1.5rem; }
 .back:hover, .back:focus-visible { color: var(--ink); }
@@ -79,7 +79,8 @@ td.maf-rare, td.maf-low, td.maf-common { color: var(--ink); }
   .controls button { width: 100%; padding: .8rem 1rem; }
   input[type=search] { margin-left: 0; min-width: 0; width: 100%; font-size: 16px; } /* 16px stops iOS zoom on focus */
   tr.filters input { font-size: 16px; }
-  .layout { flex-direction: column-reverse; gap: 1rem; }
+  .layout { flex-direction: column-reverse; align-items: stretch; gap: 1rem; }
+  .table-wrap { width: 100%; max-width: 100%; }
   .key { min-width: 0; }
   .key ul { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
   .key li { margin: 0; }
