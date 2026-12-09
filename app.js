@@ -1,8 +1,8 @@
 import { parseRsids } from './lib/input.js';
-import { annotate, COLUMNS } from './lib/ensembl.js';
+import { annotate, annotatePhenotypes, COLUMNS } from './lib/ensembl.js';
 
 const $ = (id) => document.getElementById(id);
-const state = { ids: [], rows: [], sortCol: null, sortDir: 1, filters: {}, search: '' };
+const state = { phenoDone: true, ids: [], rows: [], sortCol: null, sortDir: 1, filters: {}, search: '' };
 
 export function mafClass(maf) {
   if (maf === '' || maf == null || Number.isNaN(Number(maf))) return '';
@@ -111,7 +111,8 @@ function exportCsv() {
   const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/csv' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `snp_annotation_${new Date().toISOString().slice(0, 10)}.csv`;
+  const partial = state.phenoDone ? '' : '_partial';
+  a.download = `snp_annotation_${new Date().toISOString().slice(0, 10)}${partial}.csv`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -130,17 +131,34 @@ async function onFile() {
 async function onAnnotate() {
   $('annotate').disabled = true;
   state.rows = [];
+  state.phenoDone = false;
   renderBody();
   const total = state.ids.length;
   setStatus(`annotated 0 of ${total}`);
   try {
     state.rows = await annotate(state.ids, {
-      onProgress: (done, all) => setStatus(`annotated ${done} of ${all}`),
+      onProgress: (done, all, rows) => { state.rows = rows; setStatus(`annotated ${done} of ${all}`); renderBody(); },
     });
-    setStatus(`annotated ${total} of ${total}`);
   } catch (err) {
     state.rows = err.partial || [];
     setStatus(`${err.message}. Kept ${state.rows.length} annotated rows.`, true);
+    renderBody();
+    $('annotate').disabled = false;
+    return;
+  }
+  renderBody();
+  const found = state.rows.filter((r) => r.consequence !== 'not found').map((r) => r.rsid);
+  const byId = new Map(state.rows.map((r) => [r.rsid, r]));
+  setStatus(`annotated ${total} of ${total}, phenotypes 0 of ${found.length}`);
+  try {
+    await annotatePhenotypes(found, {
+      onBatch: (part) => { for (const [id, text] of part) byId.get(id).phenotypes = text; renderBody(); },
+      onProgress: (done, all) => setStatus(`annotated ${total} of ${total}, phenotypes ${done} of ${all}`),
+    });
+    state.phenoDone = true;
+    setStatus(`done: ${total} rsIDs annotated, phenotypes ${found.length} of ${found.length}`);
+  } catch (err) {
+    setStatus(`${err.message}. Phenotypes are incomplete; export is marked partial.`, true);
   }
   renderBody();
   $('annotate').disabled = false;

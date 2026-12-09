@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { annotate } from '../lib/ensembl.js';
+import { annotate, annotatePhenotypes, phenotypeText } from '../lib/ensembl.js';
 
 const load = (n) => JSON.parse(readFileSync(new URL(`./fixtures/${n}.json`, import.meta.url), 'utf8'));
 const variation = load('variation');
@@ -66,4 +66,41 @@ test('gives up after 3 retries and keeps earlier rows', async () => {
     assert.deepEqual(e.partial, []);
     return true;
   });
+});
+
+test('first pass has no phenotypes and does not ask for them', async () => {
+  const f = makeFetch();
+  const rows = await annotate(['rs429358'], { fetch: f });
+  assert.equal(rows[0].phenotypes, '');
+  assert.ok(f.calls.every((c) => !c.url.includes('phenotypes=1')));
+});
+
+test('phenotype filter keeps ClinVar, OMIM, Orphanet and counts the rest', () => {
+  const text = phenotypeText([
+    { trait: 'a', source: 'ClinVar' }, { trait: 'a', source: 'ClinVar' },
+    { trait: 'b', source: 'OMIM' }, { trait: 'c', source: 'Orphanet' },
+    { trait: 'd', source: 'NHGRI-EBI GWAS catalog' }, { trait: 'e', source: 'NHGRI-EBI GWAS catalog' },
+  ]);
+  assert.equal(text, 'a (ClinVar); b (OMIM); c (Orphanet); +2 other');
+});
+
+test('rs429358 phenotypes show ClinVar entries and more than 1000 others', async () => {
+  const f = makeFetch();
+  const map = await annotatePhenotypes(['rs429358', 'rs999999999999'], { fetch: f });
+  const text = map.get('rs429358');
+  const n = Number(text.match(/\+(\d+) other$/)[1]);
+  assert.ok(n > 1000, `other count ${n}`);
+  assert.match(text, /\(ClinVar\)/);
+  assert.ok(!text.includes('GWAS'));
+  assert.ok(!map.has('rs999999999999'));
+  assert.ok(f.calls.every((c) => c.url.includes('phenotypes=1')));
+});
+
+test('phenotype pass batches 50 and reports progress', async () => {
+  const ids = Array.from({ length: 120 }, (_, i) => `rs${i + 1}`);
+  const f = makeFetch();
+  const seen = [];
+  await annotatePhenotypes(ids, { fetch: f, onProgress: (d, t) => seen.push([d, t]) });
+  assert.deepEqual(f.calls.map((c) => c.n), [50, 50, 20]);
+  assert.deepEqual(seen, [[50, 120], [100, 120], [120, 120]]);
 });
