@@ -43,14 +43,14 @@ test('unknown id is marked not found', async () => {
   assert.equal(rows[1].consequence, 'not found');
 });
 
-test('450 ids make 3 variation requests', async () => {
+test('450 ids make 9 variation requests', async () => {
   const ids = Array.from({ length: 450 }, (_, i) => `rs${i + 1}`);
   const f = makeFetch();
   const seen = [];
   const rows = await annotate(ids, { fetch: f, onProgress: (d, t) => seen.push([d, t]) });
   assert.equal(rows.length, 450);
-  assert.equal(f.calls.filter((c) => c.url.includes('/variation/')).length, 3);
-  assert.deepEqual(f.calls.filter((c) => c.url.includes('/variation/')).map((c) => c.n), [200, 200, 50]);
+  assert.equal(f.calls.filter((c) => c.url.includes('/variation/')).length, 9);
+  assert.deepEqual(f.calls.filter((c) => c.url.includes('/variation/')).map((c) => c.n), [50, 50, 50, 50, 50, 50, 50, 50, 50]);
   assert.deepEqual(seen.at(-1), [450, 450]);
 });
 

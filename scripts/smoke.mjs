@@ -31,9 +31,15 @@ let failed = false;
 try {
   await page.goto(`http://127.0.0.1:${PORT}/index.html`);
   await page.setInputFiles('#file', csv);
+  const t0 = Date.now();
   await page.click('#annotate');
-  await page.waitForFunction(() => /annotated (\d+) of \1$/.test(document.getElementById('status').textContent)
+  await page.waitForSelector('#results tbody tr', { timeout: 900000 });
+  console.log('time to first rows (s):', ((Date.now() - t0) / 1000).toFixed(1));
+  console.log('at first rows:', (await page.$$('#results tbody tr')).length, 'rows, status:', await page.textContent('#status'));
+  await page.waitForFunction(() => /^annotated (\d+) of \1$/.test(document.getElementById('status').textContent)
+    || /^done/.test(document.getElementById('status').textContent)
     || document.getElementById('status').className === 'error', null, { timeout: 900000 });
+  console.log('time to done (s):', ((Date.now() - t0) / 1000).toFixed(1));
   const rsids = await page.$$eval('#results tbody tr td[data-col=rsid]', (tds) => tds.map((t) => t.textContent));
   const status = await page.textContent('#status');
   await page.screenshot({ path: path.join(web, 'screenshot.png') });
