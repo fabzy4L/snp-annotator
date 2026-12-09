@@ -2,6 +2,7 @@ import { parseRsids } from './lib/input.js';
 import { annotate, annotatePhenotypes, COLUMNS } from './lib/ensembl.js';
 
 const $ = (id) => document.getElementById(id);
+export const MAX_IDS = 1000;
 const state = { phenoDone: true, ids: [], rows: [], sortCol: null, sortDir: 1, filters: {}, search: '' };
 
 export function mafClass(maf) {
@@ -123,9 +124,13 @@ async function onFile() {
   const f = $('file').files[0];
   if (!f) return;
   const { ids, invalid } = parseRsids(await f.text());
-  state.ids = ids;
+  // Each 50 rsIDs is one Ensembl request (two passes), so a whole raw DNA file would take hours.
+  state.ids = ids.slice(0, MAX_IDS);
   $('annotate').disabled = ids.length === 0;
-  setStatus(`${ids.length} rsIDs read` + (invalid.length ? `, ${invalid.length} skipped as invalid` : '') + '.');
+  const skipped = invalid.length ? `, ${invalid.length} skipped as invalid` : '';
+  setStatus(ids.length > MAX_IDS
+    ? `${ids.length.toLocaleString()} rsIDs read${skipped}. That is more than ${MAX_IDS.toLocaleString()}, the most this page annotates at once, so only the first ${MAX_IDS.toLocaleString()} will be sent. This page is for SNP lists, not whole raw DNA files.`
+    : `${ids.length} rsIDs read${skipped}.`, ids.length > MAX_IDS);
 }
 
 async function onAnnotate() {

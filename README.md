@@ -37,10 +37,14 @@ browser.
 
 ## How it annotates
 
+The page annotates up to 1,000 rsIDs per file. A longer file, such as a whole raw DNA export, is cut
+to its first 1,000, and the page says so: at 50 per request that limit is already 20 requests per
+pass. The page is meant for SNP lists, not whole genomes.
+
 Rsids go to Ensembl 50 at a time, one request at a time, in two passes. The first pass fills the
 table: position, alleles, minor allele, MAF, consequence, and the gene from VEP. The second pass
 adds phenotypes, because that response is large. It lists entries from ClinVar, OMIM and Orphanet
-as `trait (source)`, then `+N other` for every entry from other sources, mostly GWAS catalog
+as `trait (source)`, then `+N other` for the distinct entries from other sources, mostly GWAS catalog
 associations. The progress line names the pass. If you export before the second pass finishes, the
 file name ends in `_partial`. On HTTP 429 the app waits for `Retry-After` (2 seconds if absent) and
 retries up to 3 times.
