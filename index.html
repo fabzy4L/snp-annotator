@@ -7,8 +7,32 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><h1>SNP Annotator</h1></header>
-<main id="app"></main>
+<header>
+  <h1>SNP Annotator</h1>
+  <p class="note">Only rsIDs are sent to Ensembl. The file and the results stay in this browser.</p>
+</header>
+<main>
+  <section class="controls">
+    <label>RSID file (CSV, rsIDs in the first column)
+      <input type="file" id="file" accept=".csv,.txt,text/csv,text/plain">
+    </label>
+    <button id="annotate" disabled>Annotate</button>
+    <button id="export" disabled>Export CSV</button>
+    <input type="search" id="search" placeholder="Search all columns" aria-label="Search all columns">
+  </section>
+  <p id="status" role="status">Choose a file.</p>
+  <div class="layout">
+    <div class="table-wrap"><table id="results"><thead></thead><tbody></tbody></table></div>
+    <aside class="key">
+      <h2>MAF key</h2>
+      <ul>
+        <li><span class="swatch maf-rare"></span> below 0.05 (rare)</li>
+        <li><span class="swatch maf-low"></span> 0.05 to 0.20 (low frequency)</li>
+        <li><span class="swatch maf-common"></span> above 0.20 (common)</li>
+      </ul>
+    </aside>
+  </div>
+</main>
 <script type="module" src="app.js"></script>
 </body>
 </html>
