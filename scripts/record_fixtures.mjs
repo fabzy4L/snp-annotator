@@ -1,5 +1,5 @@
 // Records raw Ensembl REST responses for the test fixtures.
-// Usage: node web/scripts/record_fixtures.mjs
+// Usage: node scripts/record_fixtures.mjs
 // Behind an HTTP proxy (cloud sessions), run with NODE_USE_ENV_PROXY=1.
 import { writeFileSync } from 'node:fs';
 

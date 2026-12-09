@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { parseRsids } from '../lib/input.js';
 
 test('RSID200.csv: 200 rows, 3 repeated, so 197 unique ids and 0 invalid', () => {
-  const text = readFileSync(new URL('../../RSID200.csv', import.meta.url), 'utf8');
+  const text = readFileSync(new URL('../examples/RSID200.csv', import.meta.url), 'utf8');
   const { ids, invalid } = parseRsids(text);
   assert.equal(ids.length, 197);
   assert.equal(invalid.length, 0);

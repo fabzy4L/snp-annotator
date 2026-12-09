@@ -1,6 +1,6 @@
 // Live smoke test: loads the page, uploads RSID200.csv, annotates, checks rows.
 // Needs playwright (global install) and network access to rest.ensembl.org.
-// Usage: node web/scripts/smoke.mjs
+// Usage: node scripts/smoke.mjs
 import { createRequire } from 'node:module';
 import { execSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -16,7 +16,7 @@ try {
 }
 
 const web = fileURLToPath(new URL('..', import.meta.url));
-const csv = path.join(web, '..', 'RSID200.csv');
+const csv = path.join(web, 'examples', 'RSID200.csv');
 const PORT = 8137;
 const server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: web, stdio: 'ignore' });
 await new Promise((r) => setTimeout(r, 1000));
